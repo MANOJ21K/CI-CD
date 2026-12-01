@@ -1,33 +1,60 @@
 # Phase 2 — Pull request CI
 
-**Status:** Scaffold (not implemented yet)  
-**Goal:** Every PR runs the **same** validation on shared runners; required checks block merge.
+**Status:** Implemented (workflow live; enable branch protection in GitHub settings)  
+**Goal:** Every PR runs the **same** validation on shared runners. Required checks should block merge.
 
-## Learning objectives
+## Why this phase exists
 
-- Write `.github/workflows/ci.yml` for backend + frontend
-- Run ruff, pytest, frontend typecheck/build in CI
-- Re-run GitLeaks in CI (cannot skip with `--no-verify`)
-- Enable branch protection / rulesets with required checks
-- Know hosted vs self-hosted runners
+Local pre-commit is fast but **bypassable** (`--no-verify`, missing install). CI answers: “Did this change pass the team’s bar on a clean machine?”
 
-## Why it matters
+Diagram: [../diagrams/pre-commit-vs-ci.md](../diagrams/pre-commit-vs-ci.md).
 
-Local hooks are bypassable. CI answers: “Did this change pass the team’s bar?”
+## What we added
 
-## Planned checks
+Workflow: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
-| Job | Commands (intent) |
+| Job | Runs |
 | --- | --- |
-| Backend | `ruff check`, `ruff format --check`, `pytest` |
-| Frontend | `npm ci`, `npm run typecheck`, `npm run build` |
-| Secrets | GitLeaks on the PR diff |
+| `backend` | `ruff check`, `ruff format --check`, `pytest` |
+| `frontend` | `npm ci`, `npm run typecheck`, `npm run build` |
+| `gitleaks` | Secret scan via `gitleaks/gitleaks-action` |
 
-## Checkpoint (when implemented)
+Triggers: `pull_request` and `push` to `main`.
 
-- [ ] Opening a PR runs CI
-- [ ] A failing test blocks merge to `main`
-- [ ] Branch protection requires those checks
+## How to practice
+
+1. Create a branch and open a PR to `main`.
+2. Watch the Actions tab — all three jobs should run.
+3. Break something on purpose (e.g. fail a pytest assertion), push, see CI red.
+4. Fix it; CI green again.
+
+### Enable branch protection (manual, once)
+
+On GitHub: **Settings → Rules → Rulesets** (or **Branches → Branch protection**):
+
+1. Target `main`
+2. Require a pull request before merging
+3. Require status checks to pass — add:
+   - `Backend (ruff + pytest)`
+   - `Frontend (typecheck + build)`
+   - `Secrets (gitleaks)`
+4. Do **not** allow bypassing for admins while you are learning (optional later)
+
+Until this is on, CI is advisory only.
+
+## Runners (concept)
+
+| Type | Meaning |
+| --- | --- |
+| GitHub-hosted | Fresh VM per job (what this workflow uses) |
+| Self-hosted | Your machines; more control, more ops burden |
+
+## Checkpoint
+
+- [x] `.github/workflows/ci.yml` exists
+- [ ] A PR shows green checks on Actions
+- [ ] A deliberately failing test turns CI red
+- [ ] Branch protection requires the CI jobs
 
 ## Next
 

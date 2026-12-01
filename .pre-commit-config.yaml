@@ -8,6 +8,17 @@ repos:
       - id: ruff-format
         files: ^backend/
 
+  # Frontend — local hooks (need frontend/node_modules installed)
+  - repo: local
+    hooks:
+      - id: frontend-typecheck
+        name: frontend typecheck
+        entry: bash -c 'cd frontend && npm run typecheck'
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+        types_or: [ts, tsx]
+
   # Secret scanner — separate tool; pre-commit only orchestrates it.
   # pass_filenames must stay false: gitleaks scans the git diff, not argv paths.
   # entry override matches gitleaks 8.30+ (--redact takes an optional percent).

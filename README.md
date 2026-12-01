@@ -84,6 +84,9 @@ pre-commit install
 pre-commit run --all-files
 ```
 
+Hooks: backend `ruff` / `ruff-format`, frontend `typecheck`, `gitleaks`.  
+CI (Phase 2): [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every PR.
+
 ### Docker Compose
 
 ```bash

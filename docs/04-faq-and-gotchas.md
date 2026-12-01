@@ -41,6 +41,18 @@ GitLeaks allowlists many documentation examples. Use a non-allowlisted shape (e.
 
 Compiling GitLeaks from source fills `/tmp` and caches. Install the brew binary and use `gitleaks-system`.
 
+## Frontend pre-commit
+
+### `frontend typecheck` fails with missing `tsc` / modules
+
+Run `cd frontend && npm install` once. The local hook shells into `frontend/` and needs `node_modules`.
+
+## CI
+
+### Actions are green but I can still merge with failures
+
+CI alone does not block merge. Turn on **branch protection / rulesets** and require the job names from [phase-2-pr-ci.md](./phases/phase-2-pr-ci.md).
+
 ## App / Docker
 
 ### Frontend can’t reach API in dev

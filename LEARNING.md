@@ -20,8 +20,8 @@ Companion narrative: [How Modern CI/CD Works in Production](https://www.youtube.
 | Phase | Guide | Status |
 | --- | --- | --- |
 | 0 Base app | [phase-0-base-app.md](./docs/phases/phase-0-base-app.md) | Done |
-| 1 Local checks | [phase-1-local-checks.md](./docs/phases/phase-1-local-checks.md) | In progress |
-| 2 PR CI | [phase-2-pr-ci.md](./docs/phases/phase-2-pr-ci.md) | Scaffold |
+| 1 Local checks | [phase-1-local-checks.md](./docs/phases/phase-1-local-checks.md) | Done |
+| 2 PR CI | [phase-2-pr-ci.md](./docs/phases/phase-2-pr-ci.md) | Workflow done — enable branch protection |
 | 3 Build once | [phase-3-build-once.md](./docs/phases/phase-3-build-once.md) | Scaffold |
 | 4 Artifact trust | [phase-4-artifact-trust.md](./docs/phases/phase-4-artifact-trust.md) | Scaffold |
 | 5 Staging GitOps | [phase-5-staging-gitops.md](./docs/phases/phase-5-staging-gitops.md) | Scaffold |
@@ -37,24 +37,22 @@ Companion narrative: [How Modern CI/CD Works in Production](https://www.youtube.
 - [x] Health / readiness / metrics
 - [x] Pytest + Dockerfiles + Compose
 
-**Checkpoint:** [docs/phases/phase-0-base-app.md](./docs/phases/phase-0-base-app.md)
-
 ---
 
 ## Phase 1 — Local developer checks
 
-- [x] pre-commit orchestrator installed
-- [x] ruff + ruff-format on `backend/`
-- [x] gitleaks-system (Homebrew binary)
-- [ ] Frontend lint/typecheck hook (optional)
-
-**Details:** [docs/phases/phase-1-local-checks.md](./docs/phases/phase-1-local-checks.md)
+- [x] pre-commit orchestrator
+- [x] ruff + ruff-format (`backend/`)
+- [x] frontend-typecheck (`frontend/`)
+- [x] gitleaks-system
 
 ---
 
-## Phases 2–8
+## Phase 2 — Pull request CI
 
-Objectives and checkpoints are in each phase guide (scaffolded until we implement them hands-on).
+- [x] `.github/workflows/ci.yml` (backend + frontend + gitleaks)
+- [ ] Branch protection requires those checks
+- [ ] Practice: red PR → fix → green PR
 
 ---
 
@@ -64,7 +62,7 @@ Objectives and checkpoints are in each phase guide (scaffolded until we implemen
 | --- | --- |
 | [Glossary](./docs/03-glossary.md) | Term looks unfamiliar |
 | [FAQ / gotchas](./docs/04-faq-and-gotchas.md) | Something weird happened |
-| [CONTRIBUTING](./CONTRIBUTING.md) | You want to improve the curriculum |
+| [CONTRIBUTING](./CONTRIBUTING.md) | Improve the curriculum |
 
 ## Core questions
 

@@ -1,7 +1,7 @@
 # Phase 1 — Local developer checks
 
-**Status:** In progress (backend hooks done; frontend hooks optional next)  
-**Goal:** Catch formatting, lint, and secret mistakes **before** code leaves the laptop.
+**Status:** Done (backend ruff + frontend typecheck + gitleaks)  
+**Goal:** Catch formatting, lint, type, and secret mistakes **before** code leaves the laptop.
 
 ## Why this phase exists
 
@@ -26,7 +26,10 @@ flowchart TB
 | --- | --- |
 | `ruff` | Lint (+ `--fix`) on `backend/` |
 | `ruff-format` | Format `backend/` |
+| `frontend-typecheck` | `npm run typecheck` when `frontend/` TS changes |
 | `gitleaks-system` | Scan staged diff for secrets |
+
+Frontend hook requires `frontend/node_modules` (`cd frontend && npm install` once).
 
 **GitLeaks is not pre-commit.** GitLeaks is a scanner; pre-commit is the runner that can invoke it.
 
@@ -91,7 +94,7 @@ rm leak-test.txt
 - [x] `pre-commit install` wires `.git/hooks/pre-commit`
 - [x] `pre-commit run --all-files` passes for configured hooks
 - [x] GitLeaks blocks a staged fake secret
-- [ ] Frontend lint/typecheck hook (optional stretch)
+- [x] Frontend typecheck hook on `frontend/` TS changes
 
 ## Next
 
