@@ -18,17 +18,76 @@ Use this repo as the constant. Each phase adds pipeline capability around the sa
 
 ---
 
-## Phase 1 — Local developer checks
+## Phase 1 — Local developer checks (in progress)
 
 Catch mistakes before code leaves the laptop.
 
-| Topic | Practice here |
+| Topic | Status |
 | --- | --- |
-| Pre-commit hooks | `pre-commit` (ruff, frontend lint/typecheck) |
-| Format + lint on commit | ruff + ESLint |
-| Secret scanning | GitLeaks |
+| `pre-commit` + git hook install | Done |
+| Backend lint/format on commit (`ruff`, `ruff-format`) | Done |
+| Frontend lint/typecheck hook | Not yet |
+| Secret scanning (GitLeaks) | Not yet |
 
 **Remember:** local hooks help, but they can be bypassed — CI remains the source of truth.
+
+### What we set up
+
+Config file: [`.pre-commit-config.yaml`](./.pre-commit-config.yaml)
+
+- `ruff` with `--fix` on `backend/`
+- `ruff-format` on `backend/`
+
+### Steps (reproduce / teach someone else)
+
+1. Activate the backend venv and install the tool:
+
+```bash
+cd backend
+source .venv/bin/activate
+pip install pre-commit
+cd ..
+```
+
+2. Install the git hook (once per clone):
+
+```bash
+pre-commit install
+```
+
+3. Run against the whole repo (first run downloads hook envs):
+
+```bash
+pre-commit run --all-files
+```
+
+If formatters rewrite files, the run **Fails** once. That is expected. Stage the fixes and run again.
+
+4. Prove commits are gated (no `#` comments in the shell commands):
+
+```bash
+git add backend/app/some_file.py
+git commit -m "test: pre-commit should run"
+```
+
+You should see `ruff` / `ruff-format` **Passed** or **Failed**.
+
+### zsh gotcha
+
+In interactive zsh, `#` is often **not** a comment. Do not paste:
+
+```bash
+git add backend/app/main.py   # or whichever file
+```
+
+Git may treat `#` as a path (`pathspec '#' did not match`) → nothing staged → hooks **Skipped** → you see no useful output.
+
+### Checkpoint
+
+- [x] `pre-commit install` creates `.git/hooks/pre-commit`
+- [x] `pre-commit run --all-files` passes for backend ruff hooks
+- [ ] Frontend hooks added
+- [ ] GitLeaks added
 
 ---
 

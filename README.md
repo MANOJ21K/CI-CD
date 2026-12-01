@@ -91,8 +91,26 @@ LEARNING.md        # step-by-step CI/CD roadmap (video-aligned)
 
 Work through [LEARNING.md](./LEARNING.md) in order. Each phase adds one production concern on top of this same app.
 
+## Phase 1 — Pre-commit (local checks)
+
+Install once per clone:
+
+```bash
+source backend/.venv/bin/activate
+pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+Hooks (see [`.pre-commit-config.yaml`](./.pre-commit-config.yaml)):
+
+- `ruff` (lint + `--fix`) on `backend/`
+- `ruff-format` on `backend/`
+
+Full Phase 1 notes (including the zsh `#` gotcha): [LEARNING.md](./LEARNING.md#phase-1--local-developer-checks-in-progress).
+
 ## Design choices
 
 - **Two services, two images** — mirrors real multi-artifact delivery
 - **No database yet** — expand/contract migrations come when you practice safe production deploys
-- **No CI workflows yet** — GitHub Actions land in Phase 2 so you feel the gap local hooks alone leave
+- **CI workflows next** — GitHub Actions land in Phase 2 so you feel the gap local hooks alone leave
