@@ -1,0 +1,143 @@
+# CI/CD Learning Roadmap
+
+Aligned with [How Modern CI/CD Works in Production](https://www.youtube.com/watch?v=E3sJI0vLXyQ).
+
+Use this repo as the constant. Each phase adds pipeline capability around the same FastAPI + React chat app. Prefer **understanding why** before copying YAML.
+
+---
+
+## Phase 0 — Base application (done)
+
+- [x] FastAPI backend with messages API
+- [x] React (Vite) frontend
+- [x] Health / readiness / metrics endpoints
+- [x] Backend tests (`pytest`) + frontend typecheck/build
+- [x] Multi-stage Dockerfiles + Compose
+
+**Checkpoint:** `pytest` passes; UI talks to API locally; `docker compose up --build` works.
+
+---
+
+## Phase 1 — Local developer checks
+
+Catch mistakes before code leaves the laptop.
+
+| Topic | Practice here |
+| --- | --- |
+| Pre-commit hooks | `pre-commit` (ruff, frontend lint/typecheck) |
+| Format + lint on commit | ruff + ESLint |
+| Secret scanning | GitLeaks |
+
+**Remember:** local hooks help, but they can be bypassed — CI remains the source of truth.
+
+---
+
+## Phase 2 — Pull request CI
+
+Same validation for every developer.
+
+| Topic | Practice here |
+| --- | --- |
+| GitHub Actions on PR | `.github/workflows/ci.yml` |
+| Backend jobs | ruff + pytest |
+| Frontend jobs | lint + typecheck + build |
+| Dependency / secret checks | pip/npm audit, GitLeaks in CI |
+| Branch protection | Required checks + reviewer approval |
+| Runners | Understand hosted vs self-hosted |
+
+**Checkpoint:** a failing test blocks merge on `main`.
+
+---
+
+## Phase 3 — Build once, deploy many
+
+After merge to `main`, produce **one artifact per service**.
+
+| Topic | Practice here |
+| --- | --- |
+| Release workflow | Build `backend` + `frontend` images on `main` |
+| Multi-stage Docker | Already started in both Dockerfiles |
+| Caching | Actions cache + BuildKit cache |
+| Image tags vs digests | Tag with git SHA; promote by digest |
+| OIDC → Amazon ECR | Temporary credentials, least privilege |
+
+**Checkpoint:** digests exist in a registry; staging points at those digests.
+
+---
+
+## Phase 4 — Artifact trust
+
+| Topic | Practice here |
+| --- | --- |
+| Vulnerability scan | Trivy on both images |
+| SBOM | Syft / Trivy SBOM attach |
+| Provenance / attestations | GitHub artifact attestations + verify on consume |
+
+**Questions this phase answers:** Which exact image? What is inside it? Where did it come from?
+
+---
+
+## Phase 5 — Staging via GitOps
+
+| Topic | Practice here |
+| --- | --- |
+| Environments | Same images, different config/secrets |
+| Desired state in Git | `deploy/staging` manifests |
+| Argo CD reconcile | Sync staging to digests |
+| Probes | Wire `/healthz` + `/readyz` |
+| Post-deploy verification | Smoke tests; later Playwright e2e |
+
+**Principle:** do not rebuild for production — **promote** the staging-tested digests.
+
+---
+
+## Phase 6 — Production gate + safe deploys
+
+| Topic | Practice here |
+| --- | --- |
+| Continuous delivery vs deployment | Manual approval vs auto-promote |
+| Expand/contract DB changes | Introduce Postgres + migrations |
+| Rolling updates | Default Kubernetes Deployment |
+| Blue-green | Parallel environments + traffic switch |
+| Canary | Argo Rollouts + weighted traffic |
+| Feature flags | Deploy code ≠ release behavior |
+
+---
+
+## Phase 7 — Observe, alert, recover
+
+| Topic | Practice here |
+| --- | --- |
+| Metrics / logs / traces | Prometheus + OpenTelemetry |
+| Alerting | Actionable rules |
+| Rollback | Revert desired digests in Git; abort canary |
+| Incident → commit | Trace alert → digest → SHA |
+
+---
+
+## Phase 8 — Platform controls (optional stretch)
+
+| Topic | Practice here |
+| --- | --- |
+| Infrastructure as Code | Terraform / OpenTofu |
+| Policy as code | Kyverno |
+| Developer portal | Backstage catalog entry |
+
+---
+
+## How to work with this mentor session
+
+1. Finish the current phase checkpoint.
+2. Ask to implement the **next phase only**.
+3. Break things on purpose (fail a test, inject a fake secret, bad image tag) and watch the gate catch it.
+4. Keep notes in this file — check boxes as you complete them.
+
+## Core questions
+
+1. Can we trust the change?
+2. Did we build the exact artifact once?
+3. Do we know what is inside it and where it came from?
+4. Can we move that same artifact through environments without rebuilding?
+5. Can we release without exposing everyone to unnecessary risk?
+6. Can we see what production is doing?
+7. If wrong, can we recover safely?
