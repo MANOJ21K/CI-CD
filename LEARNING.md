@@ -83,19 +83,24 @@ git commit -m "test: pre-commit should run"
 
 You should see `ruff` / `ruff-format` / `gitleaks` **Passed** or **Failed**.
 
-5. Prove GitLeaks blocks a fake secret (use a clearly fake key, then delete the file):
+5. Prove GitLeaks blocks a fake secret, then delete the file.
+
+Avoid AWS `*EXAMPLE*` sample keys — GitLeaks often allowlists those. Create a Slack-bot-shaped token in a temp file (do not paste real secrets):
 
 ```bash
-printf '%s\n' 'AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' > /tmp/fake-secret-test.txt
-cp /tmp/fake-secret-test.txt ./leak-test.txt
+python3 - <<'PY'
+open("leak-test.txt", "w").write(
+    'slack_token = "xoxb-' + "1"*12 + "-" + "2"*13 + "-" + "AbCdEfGhIjKlMnOpQrStUvWx" + '"\n'
+)
+PY
 git add leak-test.txt
 git commit -m "test: gitleaks should block this"
 ```
 
-Expect the commit to **fail** with a gitleaks finding. Clean up:
+Expect the commit to **fail** with a gitleaks finding (`leaks found`, rule like `slack-bot-token`). Clean up:
 
 ```bash
-git reset HEAD leak-test.txt
+git restore --staged leak-test.txt
 rm leak-test.txt
 ```
 
