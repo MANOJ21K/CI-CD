@@ -106,6 +106,7 @@ Hooks (see [`.pre-commit-config.yaml`](./.pre-commit-config.yaml)):
 
 - `ruff` (lint + `--fix`) on `backend/`
 - `ruff-format` on `backend/`
+- `gitleaks-system` — scans staged changes for secrets (`brew install gitleaks` once)
 
 Full Phase 1 notes (including the zsh `#` gotcha): [LEARNING.md](./LEARNING.md#phase-1--local-developer-checks-in-progress).
 

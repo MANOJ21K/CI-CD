@@ -26,10 +26,12 @@ Catch mistakes before code leaves the laptop.
 | --- | --- |
 | `pre-commit` + git hook install | Done |
 | Backend lint/format on commit (`ruff`, `ruff-format`) | Done |
+| Secret scanning (GitLeaks) via pre-commit | Done |
 | Frontend lint/typecheck hook | Not yet |
-| Secret scanning (GitLeaks) | Not yet |
 
 **Remember:** local hooks help, but they can be bypassed — CI remains the source of truth.
+
+**Pre-commit vs GitLeaks:** pre-commit is the runner; GitLeaks is one check it can run (alongside ruff). Same scanner should also run later in CI so `--no-verify` cannot skip it.
 
 ### What we set up
 
@@ -37,6 +39,15 @@ Config file: [`.pre-commit-config.yaml`](./.pre-commit-config.yaml)
 
 - `ruff` with `--fix` on `backend/`
 - `ruff-format` on `backend/`
+- `gitleaks-system` on staged changes (uses Homebrew `gitleaks` binary)
+
+Install the scanner once on your machine:
+
+```bash
+brew install gitleaks
+```
+
+We use the `gitleaks-system` hook (not the default Go-built one) so pre-commit does not compile GitLeaks from source.
 
 ### Steps (reproduce / teach someone else)
 
@@ -70,7 +81,23 @@ git add backend/app/some_file.py
 git commit -m "test: pre-commit should run"
 ```
 
-You should see `ruff` / `ruff-format` **Passed** or **Failed**.
+You should see `ruff` / `ruff-format` / `gitleaks` **Passed** or **Failed**.
+
+5. Prove GitLeaks blocks a fake secret (use a clearly fake key, then delete the file):
+
+```bash
+printf '%s\n' 'AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' > /tmp/fake-secret-test.txt
+cp /tmp/fake-secret-test.txt ./leak-test.txt
+git add leak-test.txt
+git commit -m "test: gitleaks should block this"
+```
+
+Expect the commit to **fail** with a gitleaks finding. Clean up:
+
+```bash
+git reset HEAD leak-test.txt
+rm leak-test.txt
+```
 
 ### zsh gotcha
 
@@ -86,8 +113,8 @@ Git may treat `#` as a path (`pathspec '#' did not match`) → nothing staged �
 
 - [x] `pre-commit install` creates `.git/hooks/pre-commit`
 - [x] `pre-commit run --all-files` passes for backend ruff hooks
+- [x] GitLeaks blocks a staged fake secret
 - [ ] Frontend hooks added
-- [ ] GitLeaks added
 
 ---
 
